@@ -1,0 +1,28 @@
+# 생성 데이터(대용량, 재생성 가능)
+data/out/
+
+# 실행 로그(대용량). 포트폴리오용 .md 결과는 추적 유지.
+results/run_*.log
+
+# SSH 키류 — 절대 커밋 금지
+*.pem
+*.key
+*id_ed25519*
+*id_rsa*
+oci_key*
+
+# 로컬 비밀/설정 — 공개 금지 (.env.example만 추적)
+.env
+.claude/
+
+# 리포트 임시 렌더 파일
+report/_*.png
+
+# 파이썬
+__pycache__/
+*.pyc
+
+# OS/IDE
+.DS_Store
+.idea/
+.vscode/

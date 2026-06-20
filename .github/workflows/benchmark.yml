@@ -1,0 +1,59 @@
+name: OCI Benchmark
+
+# 수동 실행 전용(workflow_dispatch). push마다 돌리면 OCI 비용·마모만 늘어남.
+on:
+  workflow_dispatch:
+    inputs:
+      scale:
+        description: '데이터 규모'
+        type: choice
+        default: medium
+        options: [small, medium, large]
+      regen:
+        description: 'CSV 재생성 여부'
+        type: boolean
+        default: true
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 체크아웃
+        uses: actions/checkout@v4
+
+      - name: SSH 키 준비 (GitHub Secrets에서)
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.OCI_SSH_KEY }}" > ~/.ssh/id_key
+          chmod 600 ~/.ssh/id_key
+          ssh-keyscan -H "${{ secrets.OCI_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: 레포를 OCI로 동기화 (rsync)
+        run: |
+          rsync -az --delete \
+            --exclude '.git' --exclude 'data/out' --exclude 'results' \
+            -e "ssh -i ~/.ssh/id_key" \
+            ./ "${{ secrets.OCI_USER }}@${{ secrets.OCI_HOST }}:~/bench/"
+
+      - name: OCI에서 벤치마크 실행
+        run: |
+          ssh -i ~/.ssh/id_key "${{ secrets.OCI_USER }}@${{ secrets.OCI_HOST }}" \
+            "cd ~/bench && SCALE='${{ inputs.scale }}' REGEN='${{ inputs.regen && 1 || 0 }}' OCI=1 bash scripts/run_all.sh"
+
+      - name: 결과 회수 (results/)
+        run: |
+          mkdir -p oci_results
+          rsync -az -e "ssh -i ~/.ssh/id_key" \
+            "${{ secrets.OCI_USER }}@${{ secrets.OCI_HOST }}:~/bench/results/" ./oci_results/
+
+      - name: 결과 아티팩트 업로드
+        uses: actions/upload-artifact@v4
+        with:
+          name: oci-benchmark-${{ inputs.scale }}
+          path: oci_results/
+
+      - name: 정리(컨테이너 종료, OCI 자원 회수)
+        if: always()
+        run: |
+          ssh -i ~/.ssh/id_key "${{ secrets.OCI_USER }}@${{ secrets.OCI_HOST }}" \
+            "cd ~/bench && docker compose -f docker-compose.yml -f docker-compose.oci.yml down" || true

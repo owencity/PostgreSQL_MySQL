@@ -1,0 +1,54 @@
+# OCI(4 vCPU / 24GB RAM) 오버라이드.
+#   사용: docker compose -f docker-compose.yml -f docker-compose.oci.yml up -d
+#   (run_all.sh는 OCI=1 일 때 자동 적용)
+# 메모리를 PG/MySQL 각 6GB로 상향(대칭 유지). 24GB 안에서 둘 다 + OS + 데이터 캐시.
+services:
+  postgres:
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 9g
+    shm_size: "2g"
+    # 기존 config 파일을 읽되, OCI용 값은 -c 로 덮어쓴다(파일보다 우선).
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql/postgresql.conf"
+      - "-c"
+      - "shared_buffers=6GB"
+      - "-c"
+      - "effective_cache_size=12GB"
+      - "-c"
+      - "work_mem=128MB"
+      - "-c"
+      - "maintenance_work_mem=1GB"
+      - "-c"
+      - "max_parallel_workers_per_gather=4"
+      - "-c"
+      - "max_parallel_workers=8"
+
+  mysql:
+    deploy:
+      resources:
+        limits:
+          cpus: "4"
+          memory: 9g
+    # compose는 command 리스트를 '교체'하므로 전체 플래그를 다시 기술(OCI 상향값).
+    command:
+      - "--local-infile=1"
+      - "--max-connections=1000"
+      - "--innodb-buffer-pool-size=6G"        # = PG shared_buffers
+      - "--innodb-buffer-pool-instances=8"
+      - "--join-buffer-size=128M"
+      - "--sort-buffer-size=128M"
+      - "--tmp-table-size=512M"
+      - "--max-heap-table-size=512M"
+      - "--innodb-flush-log-at-trx-commit=1"
+      - "--innodb-flush-method=O_DIRECT"
+      - "--innodb-redo-log-capacity=8G"
+      - "--innodb-io-capacity=4000"
+      - "--innodb-io-capacity-max=8000"
+      - "--innodb-parallel-read-threads=4"
+      - "--slow-query-log=1"
+      - "--long-query-time=1"
