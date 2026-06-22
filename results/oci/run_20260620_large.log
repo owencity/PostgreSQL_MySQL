@@ -1,0 +1,388 @@
+############################################################
+# 벤치마크 시작  Sat Jun 20 15:25:51 UTC 2026  SCALE=large  OCI=1
+############################################################
+  docker 29.3.0
+== [1/6] 컨테이너 기동 ==
+ Container bench_mysql Running 
+ Container bench_pg Running 
+  both healthy
+-- 적용된 메모리 설정 확인 --
+pg shared_buffers=786432
+mysql buffer_pool_mb=6144.00000000
+== [2/6] 스키마 적재 ==
+[schema] PostgreSQL ...
+CREATE EXTENSION
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+CREATE TABLE
+CREATE INDEX
+[schema] MySQL ...
+[schema] done.
+== [3/6] 데이터 생성·적재 (scale=large) ==
+[generate] scale=large customers=50,000 products=5,000 orders=6,000,000
+  categories                       40 rows -> /home/ubuntu/bench/data/out/categories.csv
+  suppliers                       100 rows -> /home/ubuntu/bench/data/out/suppliers.csv
+  carriers                          5 rows -> /home/ubuntu/bench/data/out/carriers.csv
+  warehouses                      166 rows -> /home/ubuntu/bench/data/out/warehouses.csv
+  customers                    50,000 rows -> /home/ubuntu/bench/data/out/customers.csv
+  products                      5,000 rows -> /home/ubuntu/bench/data/out/products.csv
+  inventory                   498,452 rows -> /home/ubuntu/bench/data/out/inventory.csv
+    orders 500,000 (order_items 1,095,684) ...
+    orders 1,000,000 (order_items 2,191,096) ...
+    orders 1,500,000 (order_items 3,286,102) ...
+    orders 2,000,000 (order_items 4,381,714) ...
+    orders 2,500,000 (order_items 5,477,330) ...
+    orders 3,000,000 (order_items 6,572,181) ...
+    orders 3,500,000 (order_items 7,667,954) ...
+    orders 4,000,000 (order_items 8,762,188) ...
+    orders 4,500,000 (order_items 9,856,383) ...
+    orders 5,000,000 (order_items 10,951,882) ...
+    orders 5,500,000 (order_items 12,048,001) ...
+    orders 6,000,000 (order_items 13,142,604) ...
+  orders=6,000,000 order_items=13,142,604 movements=13,142,604 returns=209,988
+  shipment_items                    0 rows -> /home/ubuntu/bench/data/out/shipment_items.csv
+[generate] done.
+  -> categories
+COPY 40
+  -> suppliers
+COPY 100
+  -> carriers
+COPY 5
+  -> warehouses
+COPY 166
+  -> customers
+COPY 50000
+  -> products
+COPY 5000
+  -> inventory
+COPY 498452
+  -> inventory_movements
+COPY 13142604
+  -> orders
+COPY 6000000
+  -> order_items
+COPY 13142604
+  -> payments
+COPY 5699445
+  -> shipments
+COPY 4919904
+  -> shipment_items
+COPY 0
+  -> returns
+COPY 209988
+  -> categories
+  -> suppliers
+  -> carriers
+  -> warehouses
+  -> customers
+  -> products
+  -> inventory
+  -> inventory_movements
+  -> orders
+  -> order_items
+  -> payments
+  -> shipments
+  -> shipment_items
+  -> returns
+[load] done.
+== [4/6] 통념 측정 ==
+######## ① 단순 OLTP (sysbench) ########
+################ workload: oltp_point_select ################
+----- [MySQL 8.4] oltp_point_select -----
+      transactions:                        409184 (13636.28 per sec.)
+      queries:                             409184 (13636.28 per sec.)
+           min:                                    0.14
+           avg:                                    0.59
+           max:                                   23.38
+           95th percentile:                        1.08
+----- [PostgreSQL 16] oltp_point_select -----
+      transactions:                        674968 (22494.83 per sec.)
+      queries:                             674968 (22494.83 per sec.)
+           min:                                    0.09
+           avg:                                    0.35
+           max:                                   72.42
+           95th percentile:                        0.62
+################ workload: oltp_insert ################
+----- [MySQL 8.4] oltp_insert -----
+      transactions:                        39573  (1318.52 per sec.)
+      queries:                             39573  (1318.52 per sec.)
+           min:                                    3.03
+           avg:                                    6.06
+           max:                                   44.40
+           95th percentile:                        8.13
+----- [PostgreSQL 16] oltp_insert -----
+      transactions:                        153548 (5116.76 per sec.)
+      queries:                             153548 (5116.76 per sec.)
+           min:                                    0.82
+           avg:                                    1.56
+           max:                                  267.69
+           95th percentile:                        2.07
+################ workload: oltp_read_only ################
+----- [MySQL 8.4] oltp_read_only -----
+      transactions:                        23805  (793.07 per sec.)
+      queries:                             380880 (12689.08 per sec.)
+           min:                                    4.22
+           avg:                                   10.08
+           max:                                   59.32
+           95th percentile:                       14.73
+----- [PostgreSQL 16] oltp_read_only -----
+      transactions:                        34401  (1146.19 per sec.)
+      queries:                             550416 (18339.07 per sec.)
+           min:                                    2.52
+           avg:                                    6.98
+           max:                                   72.52
+           95th percentile:                       10.09
+################ workload: oltp_read_write ################
+----- [MySQL 8.4] oltp_read_write -----
+      transactions:                        11934  (397.40 per sec.)
+      queries:                             238680 (7947.97 per sec.)
+           min:                                    9.70
+           avg:                                   20.12
+           max:                                  126.64
+           95th percentile:                       28.67
+----- [PostgreSQL 16] oltp_read_write -----
+      transactions:                        21239  (707.66 per sec.)
+      queries:                             424834 (14154.93 per sec.)
+           min:                                    4.56
+           avg:                                   11.30
+           max:                                   73.52
+           95th percentile:                       15.55
+[claim1] point_select/insert에서 MySQL 우위 여부, read_write 혼합에서 역전 여부 기록.
+######## ② 대규모 JOIN ########
+================ PostgreSQL 16 — 실행계획 ================
+  Limit  (cost=724419.08..724419.33 rows=100 width=72) (actual time=18216.255..18298.607 rows=100 loops=1)
+    Buffers: shared hit=235863
+    ->  Sort  (cost=724419.08..724421.08 rows=800 width=72) (actual time=17658.130..17740.473 rows=100 loops=1)
+          Sort Key: (sum(oi.amount)) DESC
+          Sort Method: top-N heapsort  Memory: 47kB
+          Buffers: shared hit=235863
+          ->  GroupAggregate  (cost=500876.81..724388.51 rows=800 width=72) (actual time=13590.429..17738.931 rows=640 loops=1)
+                Group Key: w.region, c.name, cu.grade
+                Buffers: shared hit=235860
+                ->  Gather Merge  (cost=500876.81..641054.15 rows=5554957 width=48) (actual time=13577.022..15952.127 rows=6056299 loops=1)
+                      Workers Planned: 4
+                      Workers Launched: 4
+                      Buffers: shared hit=235860
+                      ->  Sort  (cost=500776.75..504248.60 rows=1388739 width=48) (actual time=12916.119..13169.581 rows=1211260 loops=5)
+                            Sort Key: w.region, c.name, cu.grade, o.id
+                            Sort Method: quicksort  Memory: 128338kB
+                            Buffers: shared hit=235860
+                            Worker 0:  Sort Method: quicksort  Memory: 121141kB
+                            Worker 1:  Sort Method: quicksort  Memory: 128420kB
+                            Worker 2:  Sort Method: quicksort  Memory: 122372kB
+                            Worker 3:  Sort Method: quicksort  Memory: 118524kB
+                            ->  Hash Join  (cost=193186.17..359088.27 rows=1388739 width=48) (actual time=2432.326..4283.317 rows=1211260 loops=5)
+                                  Hash Cond: (p.category_id = c.id)
+                                  Buffers: shared hit=235680
+                                  ->  Hash Join  (cost=193184.27..355054.69 rows=1388739 width=45) (actual time=2021.447..3629.308 rows=1211260 loops=5)
+                                        Hash Cond: (oi.product_id = p.id)
+                                        Buffers: shared hit=235555
+                                        ->  Parallel Hash Join  (cost=192978.77..351200.66 rows=1388739 width=45) (actual time=2018.671..3291.067 rows=1211260 loops=5)
+                                              Hash Cond: (oi.order_id = o.id)
+                                              Buffers: shared hit=235090
+                                              ->  Parallel Seq Scan on order_items oi  (cost=0.00..142429.84 rows=3285384 width=24) (actual time=0.021..274.240 rows=2628521 loops=5)
+                                                    Buffers: shared hit=109576
+                                              ->  Parallel Hash  (cost=185052.76..185052.76 rows=634081 width=37) (actual time=2014.426..2014.687 rows=553032 loops=5)
+                                                    Buckets: 4194304  Batches: 1  Memory Usage: 231200kB
+                                                    Buffers: shared hit=125514
+                                                    ->  Hash Join  (cost=106860.70..185052.76 rows=634081 width=37) (actual time=560.249..1695.348 rows=553032 loops=5)
+                                                          Hash Cond: (o.warehouse_id = w.id)
+                                                          Buffers: shared hit=125514
+                                                          ->  Hash Join  (cost=106854.97..183340.07 rows=634081 width=38) (actual time=560.129..1578.971 rows=553032 loops=5)
+                                                                Hash Cond: (o.customer_id = cu.id)
+                                                                Buffers: shared hit=125504
+                                                                ->  Parallel Hash Join  (cost=104945.97..179766.46 rows=634081 width=32) (actual time=538.354..1290.219 rows=553032 loops=5)
+                                                                      Hash Cond: (pay.order_id = o.id)
+                                                                      Buffers: shared hit=121584
+                                                                      ->  Parallel Seq Scan on payments pay  (cost=0.00..71203.09 rows=1378056 width=8) (actual time=0.056..199.268 rows=1103904 loops=5)
+                                                                            Filter: ((status)::text = 'ok'::text)
+                                                                            Rows Removed by Filter: 35985
+                                                                            Buffers: shared hit=53392
+                                                                      ->  Parallel Hash  (cost=96318.22..96318.22 rows=690220 width=24) (actual time=532.862..532.863 rows=553032 loops=5)
+                                                                            Buckets: 4194304  Batches: 1  Memory Usage: 184384kB
+                                                                            Buffers: shared hit=68192
+                                                                            ->  Parallel Seq Scan on orders o  (cost=0.00..96318.22 rows=690220 width=24) (actual time=0.048..278.206 rows=553032 loops=5)
+                                                                                  Filter: ((ordered_at >= '2024-04-01'::date) AND (ordered_at < '2024-10-01'::date) AND ((status)::text = ANY ('{paid,shipped,delivered}'::text[])))
+                                                                                  Rows Removed by Filter: 646968
+                                                                                  Buffers: shared hit=68192
+                                                                ->  Hash  (cost=1284.00..1284.00 rows=50000 width=14) (actual time=21.660..21.660 rows=50000 loops=5)
+                                                                      Buckets: 65536  Batches: 1  Memory Usage: 2856kB
+                                                                      Buffers: shared hit=3920
+                                                                      ->  Seq Scan on customers cu  (cost=0.00..1284.00 rows=50000 width=14) (actual time=0.025..9.107 rows=50000 loops=5)
+                                                                            Buffers: shared hit=3920
+                                                          ->  Hash  (cost=3.66..3.66 rows=166 width=15) (actual time=0.105..0.106 rows=166 loops=5)
+                                                                Buckets: 1024  Batches: 1  Memory Usage: 17kB
+                                                                Buffers: shared hit=10
+                                                                ->  Seq Scan on warehouses w  (cost=0.00..3.66 rows=166 width=15) (actual time=0.052..0.072 rows=166 loops=5)
+                                                                      Buffers: shared hit=10
+                                        ->  Hash  (cost=143.00..143.00 rows=5000 width=16) (actual time=2.757..2.757 rows=5000 loops=5)
+                                              Buckets: 8192  Batches: 1  Memory Usage: 299kB
+                                              Buffers: shared hit=465
+                                              ->  Seq Scan on products p  (cost=0.00..143.00 rows=5000 width=16) (actual time=0.058..1.371 rows=5000 loops=5)
+                                                    Buffers: shared hit=465
+                                  ->  Hash  (cost=1.40..1.40 rows=40 width=19) (actual time=410.804..410.804 rows=40 loops=5)
+                                        Buckets: 1024  Batches: 1  Memory Usage: 11kB
+                                        Buffers: shared hit=5
+                                        ->  Seq Scan on categories c  (cost=0.00..1.40 rows=40 width=19) (actual time=410.770..410.778 rows=40 loops=5)
+                                              Buffers: shared hit=5
+  Planning:
+    Buffers: shared hit=533
+  Planning Time: 7.663 ms
+  JIT:
+    Functions: 284
+    Options: Inlining true, Optimization true, Expressions true, Deforming true
+    Timing: Generation 14.489 ms, Inlining 581.444 ms, Optimization 1165.376 ms, Emission 865.649 ms, Total 2626.959 ms
+  Execution Time: 18353.477 ms
+---- PG 실행시간(ms) x5 ----
+  run 1: Execution Time: 17653.359 ms
+  run 2: Execution Time: 17962.403 ms
+  run 3: Execution Time: 17884.618 ms
+  run 4: Execution Time: 19342.111 ms
+  run 5: Execution Time: 17556.333 ms
+================ MySQL 8.4 — 실행계획 ================
+  -> Limit: 100 row(s)  (actual time=84344..84344 rows=100 loops=1)
+      -> Sort: revenue DESC, limit input to 100 row(s) per chunk  (actual time=84344..84344 rows=100 loops=1)
+          -> Stream results  (actual time=78652..84342 rows=640 loops=1)
+              -> Group aggregate: count(distinct orders.id), sum(order_items.amount), count(distinct orders.customer_id)  (actual time=78652..84340 rows=640 loops=1)
+                  -> Sort: w.region, c.`name`, cu.grade  (actual time=78631..79154 rows=6.06e+6 loops=1)
+                      -> Stream results  (cost=1.87e+6 rows=539564) (actual time=3.86..59906 rows=6.06e+6 loops=1)
+                          -> Nested loop inner join  (cost=1.87e+6 rows=539564) (actual time=3.86..57814 rows=6.06e+6 loops=1)
+                              -> Nested loop inner join  (cost=1.68e+6 rows=539564) (actual time=3.85..51765 rows=6.06e+6 loops=1)
+                                  -> Nested loop inner join  (cost=1.29e+6 rows=539564) (actual time=3.84..41701 rows=6.06e+6 loops=1)
+                                      -> Nested loop inner join  (cost=1.1e+6 rows=249047) (actual time=3.81..26067 rows=2.77e+6 loops=1)
+                                          -> Nested loop inner join  (cost=839400 rows=249047) (actual time=0.19..18883 rows=2.77e+6 loops=1)
+                                              -> Nested loop inner join  (cost=752233 rows=249047) (actual time=0.183..15694 rows=2.77e+6 loops=1)
+                                                  -> Filter: (pay.`status` = 'ok')  (cost=558585 rows=553242) (actual time=0.166..2532 rows=5.52e+6 loops=1)
+                                                      -> Table scan on pay  (cost=558585 rows=5.53e+6) (actual time=0.164..1733 rows=5.7e+6 loops=1)
+                                                  -> Filter: ((o.`status` in ('paid','shipped','delivered')) and (o.ordered_at >= DATE'2024-04-01') and (o.ordered_at < DATE'2024-10-01'))  (cost=0.25 rows=0.45) (actual time=0.00218..0.00223 rows=0.501 loops=5.52e+6)
+                                                      -> Single-row index lookup on o using PRIMARY (id=pay.order_id)  (cost=0.25 rows=1) (actual time=0.00168..0.00171 rows=1 loops=5.52e+6)
+                                              -> Single-row index lookup on w using PRIMARY (id=o.warehouse_id)  (cost=0.25 rows=1) (actual time=941e-6..973e-6 rows=1 loops=2.77e+6)
+                                          -> Single-row index lookup on cu using PRIMARY (id=o.customer_id)  (cost=0.957 rows=1) (actual time=0.00239..0.00242 rows=1 loops=2.77e+6)
+                                      -> Index lookup on oi using idx_oi_order (order_id=pay.order_id)  (cost=0.542 rows=2.17) (actual time=0.00471..0.00536 rows=2.19 loops=2.77e+6)
+                                  -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.625 rows=1) (actual time=0.00145..0.00148 rows=1 loops=6.06e+6)
+                              -> Single-row index lookup on c using PRIMARY (id=p.category_id)  (cost=0.25 rows=1) (actual time=794e-6..827e-6 rows=1 loops=6.06e+6)
+  
+---- MySQL 실행시간(ms) x5 (트리 최상단 actual time 끝값) ----
+  run 1: actual time=84083..84083
+  run 2: actual time=85361..85361
+  run 3: actual time=86146..86146
+  run 4: actual time=85961..85961
+  run 5: actual time=85881..85881
+[claim2] 비교 포인트: PG=Parallel Hash Join 다단 vs MySQL=Nested loop+per-row lookup.
+######## ③ 대규모 분석 ########
+################ Q1 ################
+-- PostgreSQL 16 --
+          ->  Gather  (cost=101569.44..119456.16 rows=1300852 width=48) (actual time=743.182..756.285 rows=60 loops=1)
+                Workers Planned: 4
+                Workers Launched: 4
+                      ->  Parallel Seq Scan on orders  (cost=0.00..90574.47 rows=1452663 width=16) (actual time=9.351..484.033 rows=1164015 loops=5)
+  Execution Time: 785.044 ms
+-- MySQL 8.4 --
+  actual time=5500..5500
+  actual time=5500..5500
+################ Q2 ################
+-- PostgreSQL 16 --
+                                  ->  Gather Merge  (cost=159326.11..159830.30 rows=19980 width=40) (actual time=996.511..1004.938 rows=25000 loops=1)
+                                        Workers Planned: 4
+                                        Workers Launched: 4
+                                                    ->  Parallel Seq Scan on order_items  (cost=0.00..142429.84 rows=3285384 width=16) (actual time=0.018..244.752 rows=2628521 loops=5)
+  Execution Time: 1051.811 ms
+-- MySQL 8.4 --
+  actual time=39796..39796
+  actual time=39796..39796
+################ Q3 ################
+-- PostgreSQL 16 --
+                ->  Gather  (cost=97937.79..100597.54 rows=202648 width=48) (actual time=764.395..802.337 rows=250000 loops=1)
+                      Workers Planned: 4
+                      Workers Launched: 4
+                            ->  Parallel Seq Scan on orders  (cost=0.00..86942.81 rows=1452663 width=16) (actual time=9.626..250.935 rows=1164015 loops=5)
+  Execution Time: 976.455 ms
+-- MySQL 8.4 --
+  actual time=20573..20573
+  actual time=20573..20573
+################ Q4 ################
+-- PostgreSQL 16 --
+                ->  Gather Merge  (cost=181932.07..182436.86 rows=20004 width=24) (actual time=807.508..835.914 rows=25000 loops=1)
+                      Workers Planned: 4
+                      Workers Launched: 4
+                                  ->  Parallel Bitmap Heap Scan on inventory_movements  (cost=38077.24..175305.09 rows=822620 width=12) (actual time=205.792..622.828 rows=655433 loops=5)
+  Execution Time: 869.354 ms
+-- MySQL 8.4 --
+  actual time=59585..59585
+  actual time=59585..59585
+[claim3] PG에 Parallel/Gather Workers가 붙는지, MySQL은 병렬 없이 단일스레드인지 대비 기록.
+######## ④ MVCC 동시 쓰기+읽기 ########
+### MySQL 8.4 ###
+
+===== [mysql] writers=16 readers=4 60s =====
+  쓰기 커밋    : 56,734  (946 commits/sec)
+  읽기 횟수    : 14
+  읽기 지연 avg: 17851.3 ms
+  읽기 지연 95p: 22861.8 ms
+  [참고] PG는 'SELECT relname,n_dead_tup FROM pg_stat_user_tables' 로 bloat 확인
+### PostgreSQL 16 ###
+
+===== [pg] writers=16 readers=4 60s =====
+  쓰기 커밋    : 68,999  (1,150 commits/sec)
+  읽기 횟수    : 75
+  읽기 지연 avg: 3224.4 ms
+  읽기 지연 95p: 8984.9 ms
+  [참고] PG는 'SELECT relname,n_dead_tup FROM pg_stat_user_tables' 로 bloat 확인
+--- PG dead tuple(bloat) 확인 ---
+   relname   | n_live_tup | n_dead_tup |        last_autovacuum        
+-------------+------------+------------+-------------------------------
+ inventory   |     498452 |      34169 | 2026-06-20 15:30:04.007271+00
+ orders      |    6069259 |          0 | 2026-06-20 15:39:21.516799+00
+ order_items |   13210536 |          0 | 2026-06-20 15:44:33.788246+00
+(3 rows)
+
+[claim4] 쓰기 commits/sec 비교 + 읽기 지연이 쓰기 부하에 흔들리는지 + PG dead_tup 증가 기록.
+######## ⑤ 정합성/트랜잭션 ########
+===== [mysql] 정합성/트랜잭션 검증 =====
+  (1) 트랜잭셔널 DDL: ALTER 후 ROLLBACK → 컬럼 잔존? 예(롤백 안 됨)
+  (2) CHECK 제약: 음수 재고 UPDATE 거부됨 [OK] (OperationalError)
+  (3) 동시 차감 [REPEATABLE READ] threads=10 rounds=30 start=100
+      커밋성공=300  직렬화/데드락실패=0  기타오류=0
+      최종재고=57  실제차감=43  →  LOST UPDATE=257 [WARN] 과다판매 발생
+
+===== [pg] 정합성/트랜잭션 검증 =====
+  (1) 트랜잭셔널 DDL: ALTER 후 ROLLBACK → 컬럼 잔존? 아니오(롤백 성공)
+  (2) CHECK 제약: 음수 재고 UPDATE 거부됨 [OK] (CheckViolation)
+  (3) 동시 차감 [REPEATABLE READ] threads=10 rounds=30 start=100
+      커밋성공=50  직렬화/데드락실패=250  기타오류=0
+      최종재고=50  실제차감=50  →  LOST UPDATE=0 [OK] 정합성 유지
+
+[claim5] (1)트랜잭셔널 DDL (2)CHECK (3)동시차감 lost update를 양 엔진 대조.
+        격리수준 바꿔 재현: ISO=RC bash benchmarks/claim5_integrity/run.sh
+== [5/6] 완료  Sat Jun 20 16:17:29 UTC 2026 ==
+== [6/6] 결과 파일: results/run_20260620_152551.log ==
