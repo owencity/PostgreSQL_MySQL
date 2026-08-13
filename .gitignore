@@ -15,8 +15,8 @@ oci_key*
 .env
 .claude/
 
-# 리포트 임시 렌더 파일
-report/_*.png
+# 개인 포트폴리오·발표·리포트 산출물 — 공개 레포엔 올리지 않음(로컬 보관)
+report/
 
 # 파이썬
 __pycache__/

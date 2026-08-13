@@ -82,7 +82,7 @@ PostgreSQL을 선택**했다.
 |---|---|
 | **DBMS** | PostgreSQL 16 · MySQL 8.4 LTS (둘 다 현재 주류 LTS급, 공정한 최신판 대결) |
 | **컨테이너** | Docker · Docker Compose (리소스·튜닝 대칭 구성) |
-| **부하·측정** | sysbench · Python(`psycopg2`, `mysql-connector`) · `EXPLAIN ANALYZE` |
+| **부하·측정** | sysbench · Python(`psycopg2`, `mysqlclient` — 둘 다 네이티브 C 드라이버) · `EXPLAIN ANALYZE` |
 | **자동화** | GitHub Actions(`workflow_dispatch`) → SSH → OCI |
 | **인프라** | Oracle Cloud(OCI) Ubuntu, 4 vCPU / 24 GB |
 
